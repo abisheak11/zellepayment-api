@@ -1,5 +1,6 @@
 package com.zellepayment.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zellepayment.exception.UsersException;
 import com.zellepayment.model.*;
 import com.zellepayment.services.UserService;
@@ -12,7 +13,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 public class UserControllerTest {
 
     @Autowired
@@ -32,8 +32,10 @@ public class UserControllerTest {
     @MockitoBean
     private UserService userService;
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
     @Test
-    public void getUsers_whenUserExist_returnsUserList(){
+    public void getUsers_whenUserExist_returnsUserList() throws Exception {
         UsersTO user = new UsersTO();
         user.setUserId(1);
         user.setFullName("abisheak");
@@ -51,7 +53,7 @@ public class UserControllerTest {
         bankAccounts.setIsPrimary(234);
         bankAccounts.setCreatedAt(LocalDateTime.now());
 
-        List<BankAccountsTO>bankAcc= Arrays.asList(bankAccounts);
+        List<BankAccountsTO> bankAcc = Arrays.asList(bankAccounts);
         user.setBankAccountsTO(bankAcc);
 
         TransactionsTO transactions = new TransactionsTO();
@@ -64,7 +66,7 @@ public class UserControllerTest {
         transactions.setReferencesNote("asd");
         transactions.setCreatedAt(LocalDateTime.now());
         transactions.setCompletedAt(LocalDateTime.now());
-        List<TransactionsTO>sndTransaction= Arrays.asList(transactions);
+        List<TransactionsTO> sndTransaction = Arrays.asList(transactions);
         user.setSenderTransactionsTO(sndTransaction);
 
         TransactionsTO transaction = new TransactionsTO();
@@ -77,36 +79,29 @@ public class UserControllerTest {
         transaction.setReferencesNote("Abc");
         transaction.setCreatedAt(LocalDateTime.now());
         transaction.setCompletedAt(LocalDateTime.now());
-        List<TransactionsTO>recTransaction= Arrays.asList(transaction);
+        List<TransactionsTO> recTransaction = Arrays.asList(transaction);
         user.setReceiverTransactionsTO(recTransaction);
-
 
         ZelleAliasTO zelleAlias = new ZelleAliasTO();
         zelleAlias.setAliasId(12);
         zelleAlias.setAliasType("phoneNumber");
         zelleAlias.setAliasValue("2345@gmail.com");
 
-        List<ZelleAliasTO>zelleAliases=Arrays.asList(zelleAlias);
+        List<ZelleAliasTO> zelleAliases = Arrays.asList(zelleAlias);
         user.setZelleAliasTO(zelleAliases);
 
-        List<UsersTO>users = Arrays.asList(user);
+        List<UsersTO> users = Arrays.asList(user);
 
-        try {
-            when(userService.getUsers()).thenReturn(users);
-        } catch (UsersException e) {
-            throw new RuntimeException(e);
-        }
+        when(userService.getUsers()).thenReturn(users);
+
         RequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON);
-        try {
-            mockMvc.perform(requestBuilder).andExpect(status().isOk());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        mockMvc.perform(requestBuilder).andExpect(status().isOk());
     }
+
     @Test
-    public void getUserById_whenUserIdExist_returnUser(){
+    public void getUserById_whenUserIdExist_returnUser() throws Exception {
         UsersTO user = new UsersTO();
         user.setUserId(1);
         user.setFullName("abisheak");
@@ -124,7 +119,7 @@ public class UserControllerTest {
         bankAccounts.setIsPrimary(234);
         bankAccounts.setCreatedAt(LocalDateTime.now());
 
-        List<BankAccountsTO>bankAcc= Arrays.asList(bankAccounts);
+        List<BankAccountsTO> bankAcc = Arrays.asList(bankAccounts);
         user.setBankAccountsTO(bankAcc);
 
         TransactionsTO transactions = new TransactionsTO();
@@ -137,7 +132,7 @@ public class UserControllerTest {
         transactions.setReferencesNote("asd");
         transactions.setCreatedAt(LocalDateTime.now());
         transactions.setCompletedAt(LocalDateTime.now());
-        List<TransactionsTO>sndTransaction= Arrays.asList(transactions);
+        List<TransactionsTO> sndTransaction = Arrays.asList(transactions);
         user.setSenderTransactionsTO(sndTransaction);
 
         TransactionsTO transaction = new TransactionsTO();
@@ -150,35 +145,27 @@ public class UserControllerTest {
         transaction.setReferencesNote("Abc");
         transaction.setCreatedAt(LocalDateTime.now());
         transaction.setCompletedAt(LocalDateTime.now());
-        List<TransactionsTO>recTransaction= Arrays.asList(transaction);
+        List<TransactionsTO> recTransaction = Arrays.asList(transaction);
         user.setReceiverTransactionsTO(recTransaction);
-
 
         ZelleAliasTO zelleAlias = new ZelleAliasTO();
         zelleAlias.setAliasId(12);
         zelleAlias.setAliasType("phoneNumber");
         zelleAlias.setAliasValue("2345@gmail.com");
 
-        List<ZelleAliasTO>zelleAliases=Arrays.asList(zelleAlias);
+        List<ZelleAliasTO> zelleAliases = Arrays.asList(zelleAlias);
         user.setZelleAliasTO(zelleAliases);
-        try {
-            when(userService.getUserId(user.getUserId())).thenReturn(user);
-        } catch (UsersException e) {
-            throw new RuntimeException(e);
-        }
+
+        when(userService.getUserId(user.getUserId())).thenReturn(user);
+
         RequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/users/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON);
-        try {
-            mockMvc.perform(requestBuilder).andExpect(status().isOk());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-
+        mockMvc.perform(requestBuilder).andExpect(status().isOk());
     }
+
     @Test
-    public void getUserByPhone_whenUserPhoneExist_returnUser(){
+    public void getUserByPhone_whenUserPhoneExist_returnUser() throws Exception {
         UsersTO user = new UsersTO();
         user.setUserId(1);
         user.setFullName("abisheak");
@@ -196,7 +183,7 @@ public class UserControllerTest {
         bankAccounts.setIsPrimary(234);
         bankAccounts.setCreatedAt(LocalDateTime.now());
 
-        List<BankAccountsTO>bankAcc= Arrays.asList(bankAccounts);
+        List<BankAccountsTO> bankAcc = Arrays.asList(bankAccounts);
         user.setBankAccountsTO(bankAcc);
 
         TransactionsTO transactions = new TransactionsTO();
@@ -209,7 +196,7 @@ public class UserControllerTest {
         transactions.setReferencesNote("asd");
         transactions.setCreatedAt(LocalDateTime.now());
         transactions.setCompletedAt(LocalDateTime.now());
-        List<TransactionsTO>sndTransaction= Arrays.asList(transactions);
+        List<TransactionsTO> sndTransaction = Arrays.asList(transactions);
         user.setSenderTransactionsTO(sndTransaction);
 
         TransactionsTO transaction = new TransactionsTO();
@@ -222,35 +209,25 @@ public class UserControllerTest {
         transaction.setReferencesNote("Abc");
         transaction.setCreatedAt(LocalDateTime.now());
         transaction.setCompletedAt(LocalDateTime.now());
-        List<TransactionsTO>recTransaction= Arrays.asList(transaction);
+        List<TransactionsTO> recTransaction = Arrays.asList(transaction);
         user.setReceiverTransactionsTO(recTransaction);
-
 
         ZelleAliasTO zelleAlias = new ZelleAliasTO();
         zelleAlias.setAliasId(12);
         zelleAlias.setAliasType("phoneNumber");
         zelleAlias.setAliasValue("2345@gmail.com");
 
-        List<ZelleAliasTO>zelleAliases=Arrays.asList(zelleAlias);
+        List<ZelleAliasTO> zelleAliases = Arrays.asList(zelleAlias);
         user.setZelleAliasTO(zelleAliases);
-        try {
-            when(userService.getUserByPhoneNumber(anyString()))
-                    .thenReturn(user);
 
-        } catch (UsersException e) {
-            throw new RuntimeException(e);
-        }
+        when(userService.getUserByPhoneNumber(anyString())).thenReturn(user);
+
         RequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/users/phone?phone=9234567876")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON);
-        try {
-            mockMvc.perform(requestBuilder).andExpect(status().isOk());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-
+        mockMvc.perform(requestBuilder).andExpect(status().isOk());
     }
+
     @Test
     public void save_whenValidRequest_theSaveUserDetails() throws Exception {
         when(userService.saveUser(any())).thenReturn(1);
@@ -262,18 +239,16 @@ public class UserControllerTest {
         users.setPasswordHash("hash12344");
         users.setStatus("active");
 
-        ObjectMapper objectMapper = new ObjectMapper();
-
-            String req = objectMapper.writeValueAsString(users);
-            RequestBuilder builder = MockMvcRequestBuilders.post("/api/v1/users")
-                    .content(req)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .accept(MediaType.APPLICATION_JSON);
-            mockMvc.perform(builder).andExpect(status().isOk());
+        String req = objectMapper.writeValueAsString(users);
+        RequestBuilder builder = MockMvcRequestBuilders.post("/api/v1/users")
+                .content(req)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON);
+        mockMvc.perform(builder).andExpect(status().isOk());
     }
+
     @Test
     public void update_whenValidRequest_thenUpdateUserDetails() throws Exception {
-
         UserRequestUpdate users = new UserRequestUpdate();
         users.setUserId(1);
         users.setFullName("Abishek");
@@ -283,7 +258,6 @@ public class UserControllerTest {
         users.setStatus("active");
         when(userService.updateUser(any())).thenReturn(1);
 
-        ObjectMapper objectMapper = new ObjectMapper();
         String req = objectMapper.writeValueAsString(users);
 
         RequestBuilder builder = MockMvcRequestBuilders.put("/api/v1/users")
@@ -292,6 +266,7 @@ public class UserControllerTest {
                 .accept(MediaType.APPLICATION_JSON);
         mockMvc.perform(builder).andExpect(status().isOk());
     }
+
     @Test
     public void deleteUser_whenUserIdExit_thenDeleteUser() throws Exception {
         when(userService.deleteUser(anyInt())).thenReturn("This user details was deleted");
@@ -300,6 +275,7 @@ public class UserControllerTest {
                 .accept(MediaType.APPLICATION_JSON);
         mockMvc.perform(builder).andExpect(status().isOk());
     }
+
     @Test
     public void deleteUser_whenUserFullNameExit_thenDeleteUser() throws Exception {
         when(userService.deleteUserByFullName(anyString())).thenReturn("This user details was deleted");

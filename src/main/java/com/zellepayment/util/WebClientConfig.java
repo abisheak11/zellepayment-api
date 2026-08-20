@@ -8,7 +8,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientConfig {
 
-    @Value("${customerprofile.url}")
+    @Value("${customerprofile.url:http://localhost:8081/api/v1/customers}")
     private String customerprofile;
     @Bean
     public WebClient webClient(){

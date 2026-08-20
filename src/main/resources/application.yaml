@@ -21,3 +21,12 @@ management:
   endpoint:
     health:
       show-details: always
+
+app:
+  jwt:
+    secret: 9a6747f3b97856bc6142f6da544321715f12e22630f80a03a49505a373d4f02f9a6747f3b97856bc6142f6da544321715f12e22630f80a03a49505a373d4f02f
+    expiration-milliseconds: 86400000
+
+customerprofile:
+  url: http://localhost:8081/api/v1/customers
+
